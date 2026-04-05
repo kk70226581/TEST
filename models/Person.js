@@ -17,7 +17,7 @@ const personSchema = new mongoose.Schema({
     },
     mobile:{
         type : String,
-        reuiqred : true
+        required : true
     },
     email:{
         type : String,

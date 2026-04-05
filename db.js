@@ -1,23 +1,33 @@
 const mongoose = require('mongoose');
+require('dotenv').config();
 
-const mongoURL = 'mongodb://127.0.0.1:27017/items';
+const mongoURL = process.env.DB_URL;
 
-mongoose.connect(mongoURL,{
-   
-})
+async function connectDB() {
+  try {
+    await mongoose.connect(mongoURL, {
+      serverSelectionTimeoutMS: 10000
+    });
 
-const db = mongoose.connection;
+    console.log('connected to mongodb server');
+    console.log('Database name:', mongoose.connection.name);
+    console.log('Host:', mongoose.connection.host);
+  } catch (err) {
+    console.error('MongoDb connection Error', err);
+    throw err;
+  }
 
-db.on('connected', ()=>{
-    console.log("connected to mongodb server");
-})
+  const db = mongoose.connection;
 
-db.on('disconnected', ()=>{
+  db.on('disconnected', () => {
     console.log('MongoDB disconnected');
-})
+  });
 
-db.on('error',(err)=>{
-    console.error('MongoDb connection Error',err);
-})
+  db.on('error', (err) => {
+    console.error('MongoDb connection Error', err);
+  });
 
- module.exports = db;
+  return db;
+}
+
+module.exports = connectDB;

@@ -1,10 +1,12 @@
 const express = require('express');
 const app = express();
 const bodyParser = require('body-parser');
-const db = require('./db');
+const connectDB = require('./db');
 const Person = require('./models/Person');
 const Items = require('./models/items');
 
+require('dotenv').config();
+const PORT = process.env.PORT || 3000;
 app.use(bodyParser.json());
 
 
@@ -15,9 +17,16 @@ const menuRoutes = require('./routes/menuRoutes');
 
 app.use('/menu',menuRoutes);
 app.use('/person',personRoutes);
+
+
  
-
-
-app.listen(3000,()=>{
-  console.log("server is listening on port 3000");
-});
+(async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log("server is listening on port 3000");
+    });
+  } catch (err) {
+    console.error('Failed to start server because database connection failed');
+  }
+})();

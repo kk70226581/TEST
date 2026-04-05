@@ -4,6 +4,29 @@ const router = express.Router();
 
 const Person = require('./../models/Person');
 
+router.post('/', async (req, res) => {
+  try {
+    const data = req.body;
+    const newPerson = new Person(data);
+    const savedPerson = await newPerson.save();
+
+    console.log('Data saved successfully');
+    res.status(200).json(savedPerson);
+  } catch (error) {
+    console.log("Error saving names:", error);
+
+    if (error.code === 11000) {
+      return res.status(400).json({ error: 'email must be unique' });
+    }
+
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ error: error.message });
+    }
+
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 
 
 
@@ -42,7 +65,12 @@ router.get('/',async (req,res)=>{
   }
   catch(err){
   console.log("Error :", err);
-    res.status(500).json({ err: 'Internal Server Error' });
+
+    if (err.name === 'CastError') {
+      return res.status(400).json({ err: 'Invalid person id' });
+    }
+
+    res.status(500).json({ err: 'Internal Server Error hhh' });
   }
 })
 
@@ -56,7 +84,7 @@ router.put('/:_id',  async (req,res)=>{
 
        const response = await Person.findByIdAndUpdate(personId,updatedPersonData,{
         new : true,
-        runvalidators: true
+        runValidators: true
        });
        
        if(!response){
@@ -70,6 +98,15 @@ router.put('/:_id',  async (req,res)=>{
     catch(err){
 
          console.log("Error :", err);
+
+    if (err.name === 'ValidationError') {
+      return res.status(400).json({ err: err.message });
+    }
+
+    if (err.name === 'CastError') {
+      return res.status(400).json({ err: 'Invalid person id' });
+    }
+
     res.status(500).json({ err: 'Internal Server Error' });
          
           
@@ -90,6 +127,11 @@ router.delete('/:id',async (req,res)=>{
     res.status(200).json({message: ' person deleted from data succeffully'});
     }catch(err){
              console.log("Error :", err);
+
+    if (err.name === 'CastError') {
+      return res.status(400).json({ err: 'Invalid person id' });
+    }
+
     res.status(500).json({ err: 'Internal Server Error while deleting' });
     }
 
